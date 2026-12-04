@@ -1,8 +1,13 @@
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const DATA_DIR = path.join(ROOT_DIR, 'server', 'data');
+/**
+ * Arquivos locais (modo sem Supabase). Na Vercel o disco do projeto é só leitura: usa a pasta temporária,
+ * que vale só para a instância em execução e some quando ela é reciclada.
+ */
+export const DATA_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'origin-dash') : path.join(ROOT_DIR, 'server', 'data');
 
 /** Data local (America/Sao_Paulo) no formato YYYY-MM-DD */
 export function today(): string {

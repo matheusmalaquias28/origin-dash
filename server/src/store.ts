@@ -157,8 +157,13 @@ class FileStore<T extends { id: string }> implements Store<T> {
   }
 
   private save() {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(this.file, JSON.stringify([...this.items.values()], null, 2));
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(this.file, JSON.stringify([...this.items.values()], null, 2));
+    } catch (err) {
+      // disco sem permissão de escrita: os dados seguem em memória enquanto a instância estiver no ar
+      console.warn(`[store] não foi possível gravar ${this.file}:`, (err as Error).message);
+    }
   }
 
   async insert(item: T) {
